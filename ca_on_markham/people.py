@@ -58,7 +58,7 @@ class MarkhamPersonScraper(CanadianScraper):
         page = self.lxmlize(url)
 
         contact_node = page.xpath(
-            '//div[@class="pd-x-16 pd-y-32 bg-white committee-right-info-section layout__region layout__region--second"]'
+            '//div[contains(@class, "committee-right-info-section layout__region layout__region--second")]'
         )[0]
         links = []
 
@@ -94,7 +94,7 @@ class MarkhamPersonScraper(CanadianScraper):
         phone = self.get_phone(contact_node)
 
         p = Person(primary_org="legislature", name=name, district="Markham", role="Mayor")
-        p.image = page.xpath('.//div[@class="align-right media--image"]/div/img/@src')[0]
+        p.image = page.xpath('.//div[@class="image_resized media--image"]/div/img/@src')[0]
         p.add_contact("email", email)
         p.add_contact("voice", phone, "legislature")
         p.add_source(url)
