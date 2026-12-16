@@ -10,7 +10,7 @@ class BurlingtonPersonScraper(CanadianScraper):
         page = self.lxmlize(COUNCIL_PAGE)
 
         councillors = page.xpath(
-            '//a[contains(., "- Councillor")][@class="hasChildren mainNavItem  mainSiteNav"]/@href'
+            '//div[contains(@class, "usn_pod_textimage")]//a[contains(@href, "councillor")]/@href'
         )
         assert len(councillors), "No councillors found"
         for url in councillors:
@@ -28,13 +28,17 @@ class BurlingtonPersonScraper(CanadianScraper):
             role = "Mayor"
             district = "Burlington"
         else:
-            district, role_name = info.split(" - ", 1)
-            role, name = role_name.split(" ", 1)
+            district_role, name = info.split(" - ", 1)
+            district_name, district_number, role = district_role.split(" ", 2)
+            district = f'{district_name} {district_number}'
 
-        contact_node = page.xpath('//div[@class="lb-imageBox_content"]')[1]
+        try:
+          contact_node = page.xpath('//div[@class="info col"]')[1]
+        except IndexError:
+          contact_node = page.xpath('//div[@class="info text-left"]')[0]
         phone = self.get_phone(contact_node)
         email = self.get_email(contact_node)
-        image = page.xpath('//div[@class="iCreateNoneditableToken"]//img/@src')[0]
+        image = page.xpath('//div[@class="image"]//img/@src')[0]
 
         p = Person(primary_org="legislature", name=name, role=role, district=district, image=image)
         p.add_contact("voice", phone, "legislature")
