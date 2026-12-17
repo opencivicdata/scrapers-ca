@@ -26,8 +26,7 @@ class OshawaPersonScraper(CanadianScraper):
                 except ValueError:
                     district_role = re.split(' ', info)
                     district = ' '.join(district_role[:2])
-                    role = ' '.join(district_role[2:])
-                    print(f'DISTRICT: {district} ROLE: {role}')
+                    role_name = ' '.join(district_role[2:])
                 role = "Regional Councillor" if "Regional" in role_name else "Councillor"
 
             photo_url = councillor.xpath(".//picture//img/@src")[0]
