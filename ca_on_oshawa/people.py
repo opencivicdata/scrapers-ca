@@ -32,7 +32,7 @@ class OshawaPersonScraper(CanadianScraper):
             photo_url = councillor.xpath(".//picture//img/@src")[0]
             phone = self.get_phone(councillor)
             links = councillor.xpath(".//a/@href")
-            data = councillor.xpath('.//div[@class="info "]//div[@class="text c3-text"]//a[contains(@href, "mailto")]/@href')[0] # TODO: Fix/check this
+            data = councillor.xpath('.//div[@class="info "]//div[@class="text c3-text"]//a[contains(@href, "mailto")]/@href')[0]
             email = data.replace("mailto:", "")
 
             p = Person(primary_org="legislature", name=name, district=district, role=role, image=photo_url)
