@@ -1,7 +1,7 @@
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.richmondhill.ca/en/our-services/Mayor-and-Council.aspx"
+COUNCIL_PAGE = "https://www.richmondhill.ca/city-council/mayor-and-council/meet-the-mayor-and-council/"
 
 
 class RichmondHillPersonScraper(CanadianScraper):
@@ -23,7 +23,7 @@ class RichmondHillPersonScraper(CanadianScraper):
                 yield self.process(p.xpath(".//@href")[0], p.text_content().split(" - ", 1)[0], "Councillor")
 
     def process(self, url, district, role):
-        div = self.lxmlize(url).xpath('//div[@id="printAreaContent"]')[0]
+        div = self.lxmlize(url).xpath('//div[contains(@class, "text base-text")]')[0]
 
         name = div.xpath(".//h2/text()")[0]
 
