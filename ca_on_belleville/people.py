@@ -14,11 +14,12 @@ class BellevillePersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(MAYOR_PAGE)
 
-        node = page.xpath("//tbody/tr")[0]
-        name = node.xpath("./td")[0].text_content()
-        phone = node.xpath("./td")[2].text_content()
+        node = page.xpath('//div[@class="inner c1-bg c1-bg-solid  "]')[0]
+        bio = page.xpath('//div[@class="info col"]//div[@class="text base-text"]')[0].text_content()
+        name = bio[:bio.find(" is")]
+        phone = node.xpath(".//a[contains(@href, 'tel:')]")[0].text_content()
         email = self.get_email(node)
-        image = page.xpath('//div[@class = "iCreateDynaToken"]//img/@src')[0]
+        image = page.xpath('//div[@class="text"]//img/@src')[0]
 
         p = Person(primary_org="legislature", name=name, district="Belleville", role="Mayor")
         p.add_source(MAYOR_PAGE)
@@ -29,10 +30,10 @@ class BellevillePersonScraper(CanadianScraper):
         yield p
 
         page = self.lxmlize(COUNCIL_PAGE)
-        wards = page.xpath('//h2[contains(text(), "Councillors")]')
-        assert len(wards), "No councillors found"
+        wards = page.xpath('//section[@class="content component usn_cmp_accordiontab base-bg base-bg-solid  "]')
+        assert len(wards), "No councillors found" 
         for ward in wards:
-            ward_name = re.search(r"(Ward.+) Councillors", ward.text).group(1)
+            ward_name = ward.xpath('.//h2/@text')
             councillors = ward.xpath("./following-sibling::*[img]")
             for councillor in councillors:
                 self.seat_numbers[ward_name] += 1
