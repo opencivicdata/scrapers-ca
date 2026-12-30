@@ -53,9 +53,7 @@ class SaultSteMariePersonScraper(CanadianScraper):
             seat_numbers[area] += 1
             district = f"{area} (seat {seat_numbers[area]})"
 
-            # Contact info is in the sibling p tags after the h3
-            # Find phone and email from following siblings
-            parent = heading.getparent()
+            parent = heading.xpath("./ancestor::details[1]")[0]
             phone = self.get_phone(parent, error=False)
             email = self.get_email(parent, error=False)
             image_nodes = parent.xpath(".//img/@src")

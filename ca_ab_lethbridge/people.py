@@ -18,7 +18,7 @@ class LethbridgePersonScraper(CanadianScraper):
         name = name_match
 
         p = Person(primary_org="legislature", name=name, district="Lethbridge", role="Mayor")
-        p.image = page.xpath("//img/@src")[0]
+        p.image = page.xpath('//img[contains(@src, "/media/") and not(contains(@src, ".svg"))]/@src')[0]
         p.add_source(MAYOR_PAGE)
 
         return p

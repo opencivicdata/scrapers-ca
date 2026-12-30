@@ -31,6 +31,6 @@ class WinnipegPersonScraper(CanadianScraper):
             if fax:
                 p.add_contact("fax", fax, "legislature")
             p.add_source(api_url)
-            if "portrait" in item:
+            if "portrait" in item and "vacant" not in item["portrait"]:
                 p.image = item["portrait"]
             yield p

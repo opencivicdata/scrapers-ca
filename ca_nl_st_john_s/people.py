@@ -45,7 +45,7 @@ class StJohnsPersonScraper(CanadianScraper):
 
             email = self.get_email(profile_page, error=False)
             phone = self.get_phone(profile_page, error=False)
-            photo_nodes = profile_page.xpath('//img[contains(@src, "/media/")]/@src')
+            photo_nodes = profile_page.xpath('//img[contains(@src, "/media/") and not(contains(@src, ".svg"))]/@src')
             photo = photo_nodes[0] if photo_nodes else None
             if photo and not photo.startswith("http"):
                 photo = "https://www.stjohns.ca" + photo

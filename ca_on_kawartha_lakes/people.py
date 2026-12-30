@@ -41,13 +41,13 @@ class KawarthaLakesPersonScraper(CanadianScraper):
                 contact = councillor.xpath('./following-sibling::div[contains(@class, "item")][1]')
                 contact = contact[0] if contact else councillor
             email = self.get_email(contact, error=False)
-            phone = self.get_phone(contact, error=False)
+            phone = re.search(r"\d{3}-\d{3}-\d{4}(?: extension \d+)?", contact.text_content())
             image = councillor.xpath(".//img/@src")
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
             if phone:
-                p.add_contact("voice", phone, "legislature")
+                p.add_contact("voice", phone.group().replace("extension", "x"), "legislature")
             if email:
                 p.add_contact("email", email)
             if image:

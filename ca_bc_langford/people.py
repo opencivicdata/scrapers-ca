@@ -33,4 +33,8 @@ class LangfordPersonScraper(CanadianScraper):
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
+            # The mailto: links are encoded, but the title is like "Email Stew Young @ syoung@langford.ca".
+            title = page.xpath(f'//*[starts-with(normalize-space(@title), "Email {name} @ ")]/@title')
+            if title:
+                p.add_contact("email", title[0].split(" @ ", 1)[1])
             yield p

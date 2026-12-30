@@ -30,7 +30,7 @@ class SpruceGrovePersonScraper(CanadianScraper):
             email = email_a[0].get("href").replace("mailto:", "") if email_a else None
             phone_link = ppage.xpath('.//a[starts-with(@href,"tel:")]')
             phone = phone_link[0].text_content().strip() if phone_link else None
-            image = ppage.xpath('//img[contains(@src,"/media/")]/@src')
+            image = ppage.xpath('//img[contains(@src,"/media/") and not(contains(@src,".svg"))]/@src')
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(LISTING_URL)
             p.add_source(url)

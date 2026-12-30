@@ -7,19 +7,29 @@ COUNCIL_PAGE = "https://www.fortsask.ca/city-hall/city-council/members-of-city-c
 class FortSaskatchewanPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE, verify=False)
-        images = [src for src in page.xpath("//img/@src") if "mayor-" in src or "councillor-" in src]
-        assert images, "No council images found"
+        members = page.xpath(
+            '//a[contains(@href, "/members-of-city-council/")][.//p[contains(@class, "heading")]][.//img]'
+        )
+        assert members, "No council members found"
+
         seat = 0
-        for image in images:
-            filename = image.split("/")[-1].split("?")[0].replace(".jpg", "")
-            role_word, *parts = filename.split("-")
-            name = " ".join(part.capitalize() for part in parts)
-            if role_word == "mayor":
-                role, district = "Mayor", "Fort Saskatchewan"
+        for member in members:
+            role, name = member.xpath('normalize-space(.//p[contains(@class, "heading")])').split(" ", 1)
+            if role == "Mayor":
+                district = "Fort Saskatchewan"
             else:
                 seat += 1
-                role, district = "Councillor", f"Fort Saskatchewan (seat {seat})"
+                district = f"Fort Saskatchewan (seat {seat})"
+
+            url = member.attrib["href"]
+            contact = self.lxmlize(url, verify=False).xpath('//p[contains(., "Email:")]')[0]
+            phone = self.get_phone(contact, error=False)
+
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
-            p.image = image
+            p.add_source(url)
+            p.add_contact("email", self.get_email(contact))
+            if phone:
+                p.add_contact("voice", phone, "legislature")
+            p.image = member.xpath(".//img/@src")[0]
             yield p

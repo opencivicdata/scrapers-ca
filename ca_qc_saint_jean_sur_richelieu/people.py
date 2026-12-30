@@ -53,7 +53,7 @@ class SaintJeanSurRichelieuPersonScraper(CanadianScraper):
                 p.image = image[0]
 
             node = self.lxmlize(url)
-            voice = self.get_phone(node, area_codes=[450, 579], error=False)
+            voice = self.get_phone(node, area_codes=[438, 450, 514, 579], error=False)
             if voice:
                 p.add_contact("voice", voice, "legislature")
 

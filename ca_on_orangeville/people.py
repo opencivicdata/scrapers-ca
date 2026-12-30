@@ -1,3 +1,5 @@
+import re
+
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
@@ -12,7 +14,6 @@ class OrangevillePersonScraper(CanadianScraper):
         )
         assert len(headings) == 7, "Expected 7 council members"
 
-        images = {image.get("alt"): image.get("src") for image in page.xpath("//img[@alt]")}
         seat_number = 1
         for heading in headings:
             title = heading.text_content().strip()
@@ -32,8 +33,11 @@ class OrangevillePersonScraper(CanadianScraper):
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
-            for alt, src in images.items():
-                if name in alt:
-                    p.image = src
-                    break
+            p.image = heading.xpath("./following-sibling::div[1]//img/@src")[0]
+
+            contact = heading.xpath('./following::p[contains(., " by email")][1]')[0]
+            p.add_contact("email", self.get_email(contact))
+            phone = re.search(r"\d{3}-\d{3}-\d{4}(?: ext\. \d+)?", contact.text_content())
+            if phone:
+                p.add_contact("voice", phone.group(), "legislature")
             yield p

@@ -22,6 +22,7 @@ class WoodBuffaloPersonScraper(CanadianScraper):
         if image:
             src = image[0]
             p.image = src if src.startswith("http") else BASE_URL + src
+        p.add_contact("email", self.get_email(page, '//p[@class="link"]'))
 
         return p
 

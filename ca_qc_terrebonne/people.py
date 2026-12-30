@@ -24,10 +24,11 @@ class TerrebonnePersonScraper(CanadianScraper):
 
             page = self.lxmlize(url, user_agent=CUSTOM_USER_AGENT)
             email = self.get_email(page)
-            phone = self.get_phone(page)
+            phone = self.get_phone(page, area_codes=[438, 450, 514], error=False)
 
             p = Person(primary_org="legislature", name=name, district=district, role=role, image=photo_url)
             p.add_source(COUNCIL_PAGE)
-            p.add_contact("voice", phone, "legislature")
+            if phone:
+                p.add_contact("voice", phone, "legislature")
             p.add_contact("email", email)
             yield p

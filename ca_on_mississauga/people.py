@@ -39,6 +39,7 @@ class MississaugaPersonScraper(CanadianScraper):
         p.add_source(url)
         if email:
             p.add_contact("email", email)
+        self.add_phone(p, page)
         if photo:
             p.image = photo
 
@@ -55,8 +56,15 @@ class MississaugaPersonScraper(CanadianScraper):
         p = Person(primary_org="legislature", name=name, district="Mississauga", role="Mayor")
         p.add_source(url)
         p.add_source(CONTACT_PAGE)
-        p.add_contact("email", "mayor@mississauga.ca")  # hardcoded
+        p.add_contact("email", self.get_email(page))
+        self.add_phone(p, page)
         if photo:
             p.image = photo
 
         return p
+
+    def add_phone(self, p, page):
+        """Add the member's phone, which is in the same paragraph as their email. Their staff's phones are below it."""
+        contact = page.xpath('//p[contains(., "Email:")][contains(., "Phone:")]')
+        if contact:
+            p.add_contact("voice", self.get_phone(contact[0]), "legislature")
