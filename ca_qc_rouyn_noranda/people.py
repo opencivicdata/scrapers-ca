@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urljoin
 
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
@@ -25,16 +26,23 @@ class RouynNorandaPersonScraper(CanadianScraper):
             ]
             role_text = sibling_texts[0] if sibling_texts else ""
             if "Mairie" in role_text:
-                role, district = "Mayor", "Rouyn-Noranda"
+                role, district = "Maire", "Rouyn-Noranda"
             elif re.search(r"District\s+\d+", role_text):
                 m = re.search(r"District\s+(\d+)", role_text)
-                role, district = "Councillor", f"District {int(m.group(1))}"
+                role, district = "Conseiller", f"District {int(m.group(1))}"
             else:
                 continue  # Skip non-person entries
-            email_a = parent.xpath('.//a[starts-with(@href,"mailto:")]')
-            email = email_a[0].get("href").replace("mailto:", "") if email_a else None
+            member = h2.xpath('./ancestor::li[contains(@class, "rubric")][1]')[0]
+            email = self.get_email(member, error=False)
+            # get_phone() loses extensions that follow a comma.
+            phone = member.xpath('.//text()[contains(., ", poste ")]')
+            image = member.xpath('.//img[contains(@class, "rubric__picture-img")]/@data-src')
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_URL)
             if email:
                 p.add_contact("email", email)
+            if phone:
+                p.add_contact("voice", phone[0], "legislature")
+            if image:
+                p.image = urljoin(COUNCIL_URL, image[0])
             yield p

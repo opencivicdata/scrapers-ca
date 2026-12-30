@@ -21,12 +21,12 @@ class VictoriavillePersonScraper(CanadianScraper):
             desc_p = section.xpath(".//p[not(.//a)][normalize-space()]")
             desc_text = desc_p[0].text_content().strip() if desc_p else ""
 
-            if "Maire" in desc_text or "Mayor" in desc_text:
-                role = "Mayor"
+            if "Maire" in desc_text or "Maire" in desc_text:
+                role = "Maire"
                 district = "Victoriaville"
             else:
                 m = re.search(r"\((\d+)\)", desc_text)
-                role = "Councillor"
+                role = "Conseiller"
                 district = f"District {m.group(1)}" if m else desc_text
 
             email_links = section.xpath(".//a[contains(@href,'mailto:')]/@href")

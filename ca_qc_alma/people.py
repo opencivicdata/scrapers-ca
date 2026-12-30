@@ -30,7 +30,7 @@ class AlmaPersonScraper(CanadianScraper):
                     district_bits and not text.startswith(("Cellulaire", "Résidence", "Courriel"))
                 ):
                     district_bits.append(text)
-            if name == "Sylvie Beaumont":
+            if not district_bits:
                 role = "Maire"
                 district = "Alma"
             else:

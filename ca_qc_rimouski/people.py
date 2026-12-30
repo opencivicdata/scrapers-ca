@@ -22,11 +22,11 @@ class RimouskiPersonScraper(CanadianScraper):
             h6_text = h6[0].strip()
 
             if "Mairie" in h6_text:
-                role = "Mayor"
+                role = "Maire"
                 district = "Rimouski"
             else:
                 m = re.match(r"District (\d+)", h6_text)
-                role = "Councillor"
+                role = "Conseiller"
                 district = f"District {m.group(1)}" if m else h6_text
 
             email_links = card.xpath(".//a[starts-with(@href,'mailto:') and not(contains(@href,'?Subject='))]/@href")

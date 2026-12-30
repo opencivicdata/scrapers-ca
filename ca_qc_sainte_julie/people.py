@@ -22,6 +22,7 @@ class SainteJuliePersonScraper(CanadianScraper):
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
+            p.add_contact("email", self.get_email(member))
             image = member.xpath('./preceding-sibling::*//img[contains(@alt, "Photo de")]/@src')
             if image:
                 p.image = image[0]

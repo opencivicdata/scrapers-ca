@@ -20,13 +20,13 @@ class VaudreuilDorionPersonScraper(CanadianScraper):
             profile_url = card.get("href")
 
             if "c-team_mayor" in (card.get("class") or ""):
-                role, district = "Mayor", "Vaudreuil-Dorion"
+                role, district = "Maire", "Vaudreuil-Dorion"
             else:
                 district_p = card.xpath('.//p[contains(@class, "district")]/text()')
                 match = re.search(r"District (\d+)", district_p[0]) if district_p else None
                 if not match:
                     continue
-                role, district = "Councillor", f"District {match.group(1)}"
+                role, district = "Conseiller", f"District {match.group(1)}"
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(LISTING_URL)

@@ -19,7 +19,7 @@ class MirabelPersonScraper(CanadianScraper):
             detail_page = self.lxmlize(url)
 
             if text[0] == "Mairesse":
-                role = "Mairesse"
+                role = "Maire"
                 name = text[1]
                 district = "Mirabel"
             else:

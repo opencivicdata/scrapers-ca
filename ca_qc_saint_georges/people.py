@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urljoin
 
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
@@ -27,7 +28,11 @@ class SaintGeorgesPersonScraper(CanadianScraper):
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
-            email = self.get_email(member, error=False)
+            rubric = member.xpath('./ancestor::div[starts-with(@id, "accordion-")][1]')[0]
+            image = rubric.xpath('.//img[contains(@class, "rubric__img")]/@data-src')
+            if image:
+                p.image = urljoin(COUNCIL_PAGE, image[0])
+            email = self.get_email(rubric, error=False)
             if email:
                 p.add_contact("email", email)
             yield p

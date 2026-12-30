@@ -21,6 +21,7 @@ class DrummondvillePersonScraper(CanadianScraper):
         image = mayor_page.xpath('//img[contains(@src, "_Profil_")]/@src')
         if image:
             p.image = urljoin(MAYOR_PAGE, image[0])
+        p.add_contact("email", self.get_email(mayor_page, '//div[@class="profil-courriel"]'))
 
         yield p
 
@@ -41,5 +42,6 @@ class DrummondvillePersonScraper(CanadianScraper):
             image = member.xpath(".//img/@src")
             if image:
                 p.image = urljoin(COUNCIL_PAGE, image[0])
+            p.add_contact("email", self.get_email(self.lxmlize(url), '//div[@class="profil-courriel"]'))
 
             yield p
