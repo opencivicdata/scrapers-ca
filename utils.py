@@ -167,8 +167,7 @@ class CanadianScraper(Scraper):
                 return match.group(1)
         match = node.xpath('.//a[contains(@href,"tel:")]')
         if match:
-            # Handle tel:5551234567, tel://5551234567 and RFC 3966 extensions
-            # like tel:5551234567;ext=123.
+            # Handle tel:5551234567, tel://5551234567 and RFC 3966 extensions like tel:5551234567;ext=123.
             return match[0].attrib["href"].replace("tel:", "").lstrip("/").replace(";ext=", " x")
         if area_codes:
             for area_code in area_codes:
