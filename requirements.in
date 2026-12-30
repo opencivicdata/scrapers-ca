@@ -1,7 +1,7 @@
 agate
 agate-excel
 cloudscraper
-django<5
+django<5.3
 invoke
 lxml
 opencivicdata

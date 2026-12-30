@@ -22,7 +22,7 @@ cloudscraper==1.2.71
     # via -r requirements.in
 dj-database-url==0.3.0
     # via pupa
-django==4.2.30
+django==5.2.20
     # via
     #   -r requirements.in
     #   opencivicdata
@@ -31,7 +31,7 @@ et-xmlfile==1.1.0
     # via openpyxl
 idna==3.15
     # via requests
-invoke==0.11.1
+invoke==3.0.4
     # via -r requirements.in
 isodate==0.6.1
     # via agate
@@ -53,7 +53,7 @@ openpyxl==3.1.5
     # via agate-excel
 parsedatetime==2.6
     # via agate
-psycopg2-binary==2.9.10
+psycopg2-binary==2.9.13
     # via
     #   opencivicdata
     #   pupa
@@ -71,7 +71,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-regex==2024.11.6
+regex==2026.12.32
     # via -r requirements.in
 requests==2.33.1
     # via

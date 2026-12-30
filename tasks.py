@@ -181,7 +181,7 @@ def get_definition(division_id, *, aggregation=False):
 
 
 @task
-def council_pages():
+def council_pages(ctx):
     """Print scrapers' council page, or warns if it is missing or unneeded."""
     for module, module_name, klass in modules_and_module_names_and_classes():
         if klass.__bases__[0].__name__ == "CSVScraper":
@@ -194,7 +194,7 @@ def council_pages():
 
 
 @task
-def csv_list():
+def csv_list(ctx):
     """List scrapers with CSV data."""
     for _module, module_name, klass in modules_and_module_names_and_classes():
         if hasattr(klass, "csv_url"):
@@ -202,7 +202,7 @@ def csv_list():
 
 
 @task
-def csv_stale():
+def csv_stale(ctx):
     """List scrapers with stale manual CSV data."""
     for _module, module_name, klass in modules_and_module_names_and_classes():
         if hasattr(klass, "updated_at") and klass.updated_at < date.today() - timedelta(days=365):
@@ -210,7 +210,7 @@ def csv_stale():
 
 
 @task
-def csv_error():
+def csv_error(ctx):
     """Note corrections that CSV publishers should make."""
     for _module, module_name, klass in modules_and_module_names_and_classes():
         if klass.__bases__[0].__name__ == "CSVScraper":
@@ -258,7 +258,7 @@ def csv_error():
 
 
 @task
-def tidy():
+def tidy(ctx):
     """Check that modules are configured correctly."""
     # Map OCD identifiers to styles of address.
     leader_styles = {}
@@ -345,7 +345,7 @@ def tidy():
 
 
 @task
-def sources_and_assertions():
+def sources_and_assertions(ctx):
     """Check that sources are attributed and assertions are made."""
     for module_name in module_names():
         path = os.path.join(module_name, "people.py")
@@ -362,7 +362,7 @@ def sources_and_assertions():
 
 
 @task
-def validate_spreadsheet(url, identifier_header, geographic_name_header):
+def validate_spreadsheet(ctx, url, identifier_header, geographic_name_header):
     """Validate the identifiers, geographic names and geographic types in a spreadsheet."""
     sgc_to_id = {}
 
