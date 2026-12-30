@@ -6,58 +6,52 @@ from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
 COUNCIL_PAGE = "https://www.ville.quebec.qc.ca/apropos/gouvernance/conseil-municipal/membres.aspx"
+# The site uses en dashes. Most division names use em dashes, except these.
+DISTRICTS = {
+    "Loretteville–Les Châtels": "Loretteville-Les Châtels",
+    "Maizerets–Lairet": "Maizerets-Lairet",
+    "Neufchâtel–Lebourgneuf": "Neufchâtel-Lebourgneuf",
+    "Saules–Les Méandres": "Les Saules",
+    "Vanier–Duberger": "Vanier-Duberger",
+}
 
 
 class QuebecPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
 
-        sections = page.xpath('//div[contains(@class, "membres-conseil-municipal")]')
-        for section in sections:
-            councillors = section.xpath("./div")
-            assert len(councillors), "No councillors found"
-            for councillor in councillors:
-                name = " ".join(reversed(councillor.xpath("./h3//text()")))
-                if "vacant" in name.lower():
-                    continue
+        councillors = page.xpath('//div[contains(@class, "membres-conseil-municipal")]/div')
+        assert len(councillors), "No councillors found"
+        for councillor in councillors:
+            name = " ".join(
+                councillor.xpath(f'normalize-space(./h3//*[@itemprop="{part}"])')
+                for part in ("givenName", "familyName")
+            )
+            if "vacant" in councillor.xpath("string(./h3)").lower():
+                continue
 
-                header = section.xpath("./preceding-sibling::h2/text()")[-1]
-                if "Mairie" in header:
-                    district = "Québec"
-                    role = "Maire"
-                else:
-                    district = councillor.xpath('./p[@itemprop="jobTitle"]/a/text()')[0]
-                    district = (
-                        re.search(r"\ADistrict (?:de(?: la)?|du|des) ([\w —–-]+)", district, flags=re.UNICODE)
-                        .group(1)
-                        .strip()
-                    )
-                    role = "Conseiller"
+            district = councillor.xpath('normalize-space(.//a[contains(@href, "carte-district")])')
+            if district:
+                role = "Conseiller"
+                district = re.search(r"District (?:de(?: la)?|du|des) (.+)\s\(\d+\)", district).group(1)
+                districts = [DISTRICTS.get(district, district.replace("–", "—"))]
+            else:
+                role = "Maire"
+                districts = ["Québec"]
 
-                if district == "Saules–Les Méandres":
-                    district = "Les Saules"
-                elif district == "Neufch\u00e2tel\u2013Lebourgneuf":
-                    district = "Neufchâtel-Lebourgneuf"  # hyphen
-                elif district == "Loretteville\u2013Les Ch\u00e2tels":
-                    district = "Loretteville-Les Ch\u00e2tels"  # hyphen
-                else:
-                    district = re.sub(r"–", "—", district)  # n-dash, m-dash
+            borough = re.search(r"Présidente? de l’[Aa]rrondissement (.+)", "\n".join(councillor.xpath("./p/text()")))
+            if borough:
+                borough = re.sub(r"\Ades ", "Les ", borough.group(1).strip())
+                districts.append(borough.removeprefix("de ").replace("–", "—"))
 
-                districts = [district]
+            phone = councillor.xpath('string(./p[contains(., "Tél.")])').split(":")[1].replace(",", "")
 
-                borough = None
-                borough_strings = councillor.xpath('.//p[@itemprop = "affiliation"]/text()')
-                for string in borough_strings:
-                    borough = re.findall(r"Présidente? de l’arrondissement (.*)$", string)
-                    if borough:
-                        borough = borough[0].replace("des", "Les").replace("de ", "").replace("–", "—")  # n/m-dash
-                        districts.append(borough)
-
-                for i, district in enumerate(districts):
-                    p = Person(primary_org="legislature", name=name, district=district, role=role)
-                    p.add_source(COUNCIL_PAGE)
-                    p.image = councillor.xpath("./figure//@src")[0]
-                    p.add_contact("voice", self.get_phone(councillor, area_codes=[418]), "legislature")
-                    if i:
-                        p._related[0].extras["boundary_url"] = f"/boundaries/quebec-boroughs/{slugify(district)}/"
-                    yield p
+            for i, district in enumerate(districts):
+                p = Person(primary_org="legislature", name=name, district=district, role=role)
+                p.add_source(COUNCIL_PAGE)
+                p.image = councillor.xpath("./figure//@src")[0]
+                p.add_contact("voice", phone, "legislature")
+                if i:
+                    slug = slugify(district.replace("—", "-"))
+                    p._related[0].extras["boundary_url"] = f"/boundaries/quebec-boroughs/{slug}/"
+                yield p

@@ -1,58 +1,64 @@
-import re
 from collections import defaultdict
 
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.regionofwaterloo.ca/en/regional-government/council.aspx"
+COUNCIL_PAGE = "https://www.regionofwaterloo.ca/government-and-council/council/council-members/"
+CHAIR_PAGE = "https://www.regionofwaterloo.ca/government-and-council/council/council-chair/"
+# The council pages don't identify the municipality that each councillor represents.
+RESULTS_PAGE = "https://www.regionofwaterloo.ca/government-and-council/elections/election-results/"
 
 
 class WaterlooPersonScraper(CanadianScraper):
     def scrape(self):
-        page = self.lxmlize(COUNCIL_PAGE)
+        areas = {}
+        results_page = self.lxmlize(RESULTS_PAGE)
+        for table in results_page.xpath('//table[contains(./thead, "Regional Councillor - City of ")]'):
+            area = table.xpath("normalize-space(./thead//th[1])").split("City of ")[1].split(" (")[0]
+            for row in table.xpath("./tbody/tr"):
+                areas[row.xpath("normalize-space(./td[1])").lower()] = area
+        for row in results_page.xpath('//table[contains(./thead, "Mayor")]/tbody/tr'):
+            areas[row.xpath("normalize-space(./td[2])").lower()] = row.xpath("normalize-space(./td[1])")
 
-        municipalities = page.xpath("//table[1]//tr[not(.//a)]")
-        assert len(municipalities), "No municipalities found"
+        page = self.lxmlize(COUNCIL_PAGE)
+        members = page.xpath(
+            '//main//div[@class="info "][contains(./p[1], "Councillor") or contains(./p[1], "Regional Chair")]'
+        )
+        assert len(members), "No councillors found"
+
+        profile_urls = {
+            link.text_content().strip().removeprefix("Councillor "): link.get("href")
+            for link in page.xpath('//a[contains(@href, "/council-members/councillor-")]')
+        }
 
         seat_numbers = defaultdict(int)
-        for municipality in municipalities:
-            area = municipality.text_content().strip()
-            area = re.sub(r"(?:City|Region|Township) of ", "", area)
+        for member in members:
+            heading = member.xpath("normalize-space(./p[1])")
+            if heading.endswith("Regional Chair"):
+                name = heading.removesuffix(" Regional Chair")
+                role = "Chair"
+                district = "Waterloo"
+                url = CHAIR_PAGE
+            else:
+                name = heading.removesuffix(" Councillor")
+                role = "Regional Councillor"
+                district = areas[name.lower()]
+                if district in ("Cambridge", "Kitchener", "Waterloo"):
+                    seat_numbers[district] += 1
+                    district = f"{district} (seat {seat_numbers[district]})"
+                url = profile_urls[name]
 
-            councillors = municipality.xpath("./following-sibling::tr[1]//a[not(@target)]")
-            assert len(councillors), f"No councillors found for {area}"
+            p = Person(primary_org="legislature", name=name, district=district, role=role)
+            p.add_source(COUNCIL_PAGE)
+            p.add_source(url)
+            if role != "Chair":
+                p.add_source(RESULTS_PAGE)
 
-            for councillor in councillors:
-                name = councillor.text_content()
-                url = councillor.xpath("./@href")[0]
-                page = self.lxmlize(url)
-
-                if re.search("Waterloo|Cambridge|Kitchener", area):
-                    seat_numbers[area] += 1
-                    district = f"{area} (seat {seat_numbers[area]})"
-                else:
-                    district = area
-                if "Regional Council" in area:
-                    district = "Waterloo"
-                    role = "Chair"
-                else:
-                    role = "Regional Councillor"
-
-                p = Person(primary_org="legislature", name=name, district=district, role=role)
-                image = page.xpath('.//img[@class="Right"]/@src')
-                if image:
-                    p.image = image[0]
-
-                email = self.get_email(page)
-                phone = self.get_phone(page)
-                links = page.xpath('//div[@id="printArea"]//p[1]//@href[not(contains(., "mail"))]')
-                if links:
-                    for link in links:
-                        p.add_link(link)
-                p.add_contact("email", email)
+            image = self.lxmlize(url).xpath('//main//div[contains(@class, "left-col")]//img/@src')
+            if image:
+                p.image = image[0]
+            p.add_contact("email", self.get_email(member))
+            phone = self.get_phone(member, area_codes=[519, 226, 548], error=False)
+            if phone:
                 p.add_contact("voice", phone, "legislature")
-
-                p.add_source(COUNCIL_PAGE)
-                p.add_source(url)
-
-                yield p
+            yield p

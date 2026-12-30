@@ -1,39 +1,40 @@
+import re
+
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.whitby.ca/en/town-hall/mayor-and-council.aspx"
+COUNCIL_PAGE = "https://www.whitby.ca/town-hall/mayor-and-council/"
 
 
 class WhitbyPersonScraper(CanadianScraper):
     def scrape(self):
-        regional_councillor_seat_number = 1
         page = self.lxmlize(COUNCIL_PAGE)
 
-        councillors = page.xpath('//table[@class="icrtAccordion"]//tr[contains(./td/@data-name, "accParent")]')
+        councillors = page.xpath('//a[contains(@href, "#collapse_")][contains(., ", ")][contains(., " Councillor")]')
         assert len(councillors), "No councillors found"
-        for councillor in councillors:
-            name = councillor.xpath("./td")[0].text_content().strip().replace("\xa0", " ")
-            node = councillor.xpath("./following-sibling::tr/td")[0]
 
-            if "Mayor" in name:
-                role = "Mayor"
-                district = "Whitby"
-                name = name.replace("Mayor ", "")
+        # The other accordions under the mayor's have headings like "Mayor's Community Update".
+        mayor = page.xpath('//a[contains(@href, "#collapse_")][starts-with(normalize-space(), "Mayor ")]')[0]
+        for link in [mayor, *councillors]:
+            title = " ".join(link.text_content().split())
+            match = re.search(r"^(.+), (\w+ Ward) (Regional|Town) Councillor$", title)
+            if match:
+                name, district = match.group(1, 2)
+                role = "Regional Councillor" if match.group(3) == "Regional" else "Councillor"
             else:
-                name, role = name.split(", ")
-                if role == "Regional Councillor":
-                    district = f"Whitby (seat {regional_councillor_seat_number})"
-                    regional_councillor_seat_number += 1
-                else:
-                    district = role.split(" – ")[1]
-                    district = " ".join(district.split(" ")[:2])
-                    role = "Councillor"
-
-            image = node.xpath(".//img/@src")[0]
+                name, district, role = title.removeprefix("Mayor "), "Whitby", "Mayor"
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
-            p.add_contact("voice", self.get_phone(node), "legislature")
-            p.image = image
 
+            content = page.get_element_by_id(link.attrib["aria-controls"])
+            phone = self.get_phone(content, error=False)
+            if phone:
+                p.add_contact("voice", phone, "legislature")
+            email = self.get_email(content, error=False)
+            if email:
+                p.add_contact("email", email)
+            image = content.xpath(".//img/@src")
+            if image:
+                p.image = image[0]
             yield p

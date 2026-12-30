@@ -1,27 +1,25 @@
+import re
+
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.countygp.ab.ca/en/county-government/council.aspx"
+COUNCIL_PAGE = "https://www.countygp.ab.ca/council-administration/council/"
 
 
 class GrandePrairieCountyNo1PersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
-        councillors = page.xpath('//div[@id="printAreaContent"]/div[contains(@class, "fbg-row lmRow ui-sortable")]')
 
-        # the first two matching containers have no councillor
-        councillors = councillors[2:]
+        headings = page.xpath('//*[self::h2 or self::h3][starts-with(normalize-space(), "Division ")]')
+        assert len(headings), "No councillors found"
+        for heading in headings:
+            info = heading.getparent()
+            link = info.xpath('.//a[contains(@href, "mailto:")]')[0]
+            name = re.search(r"(?:Reeve|Councillor) (.+)", link.text_content()).group(1)
 
-        assert len(councillors), "No councillors found"
-        for councillor in councillors:
-            name = councillor.xpath('.//div[@class="lb-imageBox_header {headColor}"]')[0].text_content()
-            if "Reeve" in name:
-                name = name.split("Reeve")[1].strip()
-            district = councillor.xpath(".//h3|.//h2")[0].text_content()
-
-            p = Person(primary_org="legislature", name=name, district=district, role="Councillor")
-
+            p = Person(primary_org="legislature", name=name, district=heading.text_content(), role="Councillor")
             p.add_source(COUNCIL_PAGE)
-            p.image = councillor.xpath(".//img/@src")[0]
-
+            p.image = heading.xpath("./ancestor::section[1]//img/@src")[0]
+            p.add_contact("email", self.get_email(info))
+            p.add_contact("cell", self.get_phone(info, area_codes=[780, 587]), "legislature")
             yield p

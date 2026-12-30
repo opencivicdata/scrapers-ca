@@ -3,29 +3,35 @@ import re
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.ville.sainte-anne-de-bellevue.qc.ca/fr/199/elus-municipaux"
+COUNCIL_PAGE = "https://www.ville.sainte-anne-de-bellevue.qc.ca/ville/vie-democratique/elus-municipaux"
 
 
 class SainteAnneDeBellevuePersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
 
-        councillors = page.xpath('//p[a[contains(@href, "@")]]')
-        assert len(councillors), "No councillors found"
+        headings = page.xpath('//h2[starts-with(., "Maire") or starts-with(., "Conseill")]')
+        assert len(headings), "No councillors found"
+        for heading in headings:
+            title = heading.text_content()
+            name = heading.xpath("normalize-space(./following-sibling::p[1])")
+            if not name or "vacant" in name.lower():
+                continue
 
-        for councillor in councillors:
-            name = councillor.text_content().split(" |", 1)[0]
-            district = councillor.xpath("./preceding-sibling::h2[1]/text()")[0]
-
-            if "Maire" in district:
-                district = "Sainte-Anne-de-Bellevue"
+            if title.startswith("Maire"):
                 role = "Maire"
+                district = "Sainte-Anne-de-Bellevue"
             else:
-                district = "District {}".format(re.search(r"\d+", district)[0])
                 role = "Conseiller"
+                district = re.search(r"district \d+", title).group(0).capitalize()
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
-
-            p.add_contact("email", self.get_email(councillor))
+            # The photo is the last item before the next member's heading.
+            image = heading.xpath(
+                "./following::img[1][preceding::h2[normalize-space()][1] = $title]/@src", title=title
+            )
+            if image:
+                p.image = image[0]
+            p.add_contact("email", self.get_email(heading.xpath("./following-sibling::p[2]")[0]))
             yield p

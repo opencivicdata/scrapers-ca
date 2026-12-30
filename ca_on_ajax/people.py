@@ -1,41 +1,53 @@
+import re
+
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.ajax.ca/en/inside-townhall/council-members.aspx"
+COUNCIL_PAGE = "https://ajax.ca/town-hall/leadership-council/mayor-council/meet-your-mayor-council"
+BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+)
 
 
 class AjaxPersonScraper(CanadianScraper):
     def scrape(self):
-        page = self.lxmlize(COUNCIL_PAGE)
+        page = self.lxmlize(COUNCIL_PAGE, user_agent=BROWSER_USER_AGENT)
 
-        councillors = page.xpath('//table[@class="councilTable"]')
+        # The photos are in cards, separate from the accordions with the contact information.
+        images = {
+            card.xpath("normalize-space(.//*[self::h3 or self::h4])"): card.xpath(".//img/@src")
+            for card in page.xpath('//div[contains(@class, "column-style--cards")]')
+        }
+
+        councillors = page.xpath(
+            '//button[contains(@class, "accordion--btn")][contains(., "Ward") or contains(., "Mayor")]'
+        )
         assert len(councillors), "No councillors found"
-        for councillor in councillors:
-            image = councillor.xpath(".//@src")[0]
-            alt = councillor.xpath(".//tr/td[1]/p[1]/img/@alt")[0]
-
-            if "Mayor" in alt:
-                name = alt
-                district = "Ajax"
-                role = "Mayor"
+        for button in councillors:
+            title = button.xpath("normalize-space(.//h3)")
+            # The separator between the name and role is sometimes missing.
+            match = re.search(
+                r"^(.+?)(?: [-–])? (?:Deputy Mayor and )?((?:Regional )?Councillor) (Ward \d+)$",
+                title,
+            )
+            if match:
+                name, role, district = match.groups()
+            elif title.startswith("Mayor "):
+                name, role, district = title.removeprefix("Mayor "), "Mayor", "Ajax"
             else:
-                name, rest = alt.split(" - ", 1)
-                district = rest.split("Councillor ", 1)[-1].strip()
-                role = rest.split("Ward ", 1)[0].strip()
-
-            cell = councillor.xpath('.//p[contains(.,"Cel")]/text()')[0].replace("Cell: ", "")
-            if councillor.xpath('.//p[contains(.,"Tel")]/text()'):
-                voice = councillor.xpath('.//p[contains(.,"Tel")]/text()')[1].replace(" Tel: ", "")
-            email = self.get_email(councillor)
+                continue
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
-            p.image = image
 
-            if cell:
-                p.add_contact("cell", cell, "legislature")
-            if voice:
-                p.add_contact("voice", voice, "legislature")
+            content = page.get_element_by_id(button.attrib["aria-controls"])
+            email = self.get_email(content, error=False)
             if email:
                 p.add_contact("email", email)
+            phone = self.get_phone(content, area_codes=[905, 289, 365], error=False)
+            if phone:
+                p.add_contact("cell", phone, "legislature")
+            if images.get(name):
+                p.image = images[name][0]
+
             yield p

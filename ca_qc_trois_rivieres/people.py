@@ -1,5 +1,3 @@
-import re
-
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
@@ -11,24 +9,32 @@ COUNCIL_PAGE = (
 class TroisRivieresPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
-        members = page.xpath('//div[contains(@class, "photos_conseillers")]//figure')
-        assert len(members), "No councillors found"
 
-        for member in members:
-            photo_url = member.xpath(".//a//img/@src")[0]
-            url = member.xpath(".//figcaption//a/@href")[0]
-            email = self.get_email(self.lxmlize(url))
+        urls = page.xpath('//a[contains(., "Voir la fiche")]/@href')
+        assert len(urls), "No councillors found"
+        for url in urls:
+            profile = self.lxmlize(url).xpath('//main//div[contains(@class, "wp-block-columns")][.//h2]')[0]
 
-            name, district = [x.strip() for x in member.xpath(".//figcaption//text()")]
-            district = re.sub(r"\A(?:de|des|du) ", lambda match: match.group(0).lower(), district, flags=re.IGNORECASE)
-            role = "Conseiller"
+            heading = profile.xpath("normalize-space(.//h2)")
+            name = profile.xpath("normalize-space(.//h3)")
+            if not name or "vacant" in name.lower():
+                continue
 
-            if "Maire" in district:
-                district = "Trois-Rivières"
+            if heading.startswith("Maire"):
                 role = "Maire"
+                district = "Trois-Rivières"
+            else:
+                role = "Conseiller"
+                preposition, district = heading.removeprefix("District ").split(" ", 1)
+                district = f"{preposition.lower()} {district}"
 
-            p = Person(primary_org="legislature", name=name, district=district, role=role, image=photo_url)
+            p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
             p.add_source(url)
-            p.add_contact("email", email)
+            image = profile.xpath(".//figure//img/@src")
+            if image:
+                p.image = image[0]
+            email = self.get_email(profile, error=False)
+            if email:
+                p.add_contact("email", email)
             yield p
