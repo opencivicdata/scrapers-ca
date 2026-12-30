@@ -120,14 +120,12 @@ class CanadianScraper(Scraper):
         matches.extend(
             unquote(match.attrib["href"]) for match in node.xpath(f'{expression}//a[contains(@href, "mailto:")]')
         )
-        # Some emails are obfuscated by Cloudflare. (The href must contain a
-        # "#" fragment: plain links to /cdn-cgi/l/email-protection carry no
-        # encoded address.)
+        # Some emails are obfuscated by Cloudflare.
         matches.extend(
             self._cloudflare_decode(match)
             for match in node.xpath(f'{expression}//@href[contains(., "cdn-cgi/l/email-protection#")]')
         )
-        matches.extend(self._cloudflare_decode(f"#{match}") for match in node.xpath(f"{expression}//@data-cfemail"))
+        matches.extend(self._cloudflare_decode(match) for match in node.xpath(f"{expression}//@data-cfemail"))
         # If the node has no sub-tags.
         if not matches:
             matches = list(node.xpath(f'{expression}//text()[contains(., "@")]'))
@@ -145,7 +143,7 @@ class CanadianScraper(Scraper):
 
     # Helper function for self,get_email
     def _cloudflare_decode(self, link):
-        hex_email = link.split("#", 1)[1]
+        hex_email = link.split("#", 1)[-1]
         decoded_email = ""
         key = int(hex_email[:2], 16)
 
