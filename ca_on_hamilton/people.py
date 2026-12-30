@@ -24,10 +24,7 @@ class HamiltonPersonScraper(CanadianScraper):
         info_node = page.xpath(
             '//div[@class="section container-md image--right post-card post-card--large bg--#FFFFFF"]'
         )[0]
-        try:
-            phone = self.get_phone(info_node, area_codes=[289, 365, 905])
-        except Exception:
-            phone = None
+        phone = self.get_phone(info_node, area_codes=[289, 365, 905], error=False)
         email = self.get_email(info_node)
         photo_url = info_node.xpath(".//img/@src")  # can be empty
 
