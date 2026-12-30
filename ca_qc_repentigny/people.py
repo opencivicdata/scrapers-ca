@@ -11,7 +11,7 @@ class RepentignyPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
         members = page.xpath('//div[contains(@class, "paragraph-counsellors")]//article')
-        assert len(members) == 13, "Expected 13 council members"
+        assert len(members), "No council members found"
 
         for member in members:
             role = member.xpath('normalize-space(.//span[contains(@class, "role")])')

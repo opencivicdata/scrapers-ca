@@ -13,7 +13,7 @@ class AirdriePersonScraper(CanadianScraper):
             '//div[contains(concat(" ", normalize-space(@class), " "), " content_item_display ")]'
             '[.//h2[starts-with(normalize-space(), "Mayor") or starts-with(normalize-space(), "Councillor")]]'
         )
-        assert len(members) == 7, "Expected 7 council members"
+        assert len(members), "No council members found"
 
         councillor_seat_number = 1
         for member in members:

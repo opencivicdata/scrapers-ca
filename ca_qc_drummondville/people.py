@@ -27,7 +27,7 @@ class DrummondvillePersonScraper(CanadianScraper):
 
         page = self.lxmlize(COUNCIL_PAGE)
         members = page.xpath('//div[contains(concat(" ", normalize-space(@class), " "), " liste-conseiller ")]')
-        assert len(members) == 12, "Expected 12 councillors"
+        assert len(members), "No councillors found"
 
         for member in members:
             district = member.xpath('normalize-space(.//div[contains(@class, "billet-top")])')

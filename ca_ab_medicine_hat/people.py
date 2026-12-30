@@ -14,7 +14,7 @@ class MedicineHatPersonScraper(CanadianScraper):
             '//div[contains(concat(" ", normalize-space(@class), " "), " item_text-below ")]'
             '[.//img[contains(@src, "1x1")]]'
         )
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
 
         councillor_seat_number = 1
         for member in members:

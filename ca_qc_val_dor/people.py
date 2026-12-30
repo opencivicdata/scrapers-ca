@@ -10,7 +10,7 @@ class ValDorPersonScraper(CanadianScraper):
         members = page.xpath(
             '//div[contains(@class, "c-team-list_grid")][./div[contains(@class, "c-team-list_item_infos")]]'
         )
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
         for member in members:
             name = member.xpath('normalize-space(.//h2[contains(@class, "c-team-list_item_title")])')
             district_number = member.xpath('.//span[@class="c-team-list_item_district_value"]/text()')

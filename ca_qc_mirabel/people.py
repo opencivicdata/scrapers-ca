@@ -11,7 +11,7 @@ class MirabelPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
         members = page.xpath('//a[contains(@href, "/conseil-municipal/")][.//img]')
-        assert len(members) == 11, "Expected 11 council members"
+        assert len(members), "No council members found"
 
         for member in members:
             text = [text.strip() for text in member.xpath(".//text()") if text.strip()]

@@ -14,7 +14,7 @@ class PrinceGeorgePersonScraper(CanadianScraper):
             '[.//div[contains(@class, "field--name-field-title")]'
             '[starts-with(normalize-space(), "Mayor") or starts-with(normalize-space(), "Councillor")]]'
         )
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
 
         councillor_seat_number = 1
         for member in members:

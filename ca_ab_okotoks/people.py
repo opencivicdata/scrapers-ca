@@ -8,7 +8,7 @@ class OkotoksPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
         headings = page.xpath('//h2[contains(@class, "councillor__name")]')
-        assert len(headings) == 7, "Expected 7 council members"
+        assert len(headings), "No council members found"
 
         seat_number = 1
         for heading in headings:

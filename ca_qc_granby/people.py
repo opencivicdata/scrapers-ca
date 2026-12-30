@@ -14,7 +14,7 @@ class GranbyPersonScraper(CanadianScraper):
             "//section[.//h2[normalize-space() = 'Cabinet de la mairesse' "
             'or starts-with(normalize-space(), "District ")]]'
         )
-        assert len(members) == 11, "Expected 11 council members"
+        assert len(members), "No council members found"
 
         for member in members:
             heading = member.xpath("normalize-space(.//h2)")

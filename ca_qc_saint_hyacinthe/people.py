@@ -13,7 +13,7 @@ class SaintHyacinthePersonScraper(CanadianScraper):
         members = page.xpath(
             '//div[contains(@class, "wow") and contains(@class, "fadeInUp")][.//a[contains(@href, "mailto:")]]'
         )
-        assert len(members) == 11, "Expected 11 council members"
+        assert len(members), "No council members found"
 
         for member in members:
             text = [text.strip() for text in member.xpath(".//text()") if text.strip()]

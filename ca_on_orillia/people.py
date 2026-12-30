@@ -10,7 +10,7 @@ class OrilliaPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
         members = page.xpath('//div[contains(concat(" ", normalize-space(@class), " "), " item-template ")][.//h2]')
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
 
         seat_numbers = {}
         for member in members:

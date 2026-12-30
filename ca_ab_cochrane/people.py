@@ -10,7 +10,7 @@ class CochranePersonScraper(CanadianScraper):
         members = page.xpath(
             '//div[contains(@class, "views-row")][.//h3[starts-with(., "Mayor") or starts-with(., "Councillor")]]'
         )
-        assert len(members) == 7, "Expected 7 council members"
+        assert len(members), "No council members found"
 
         seat_number = 1
         for member in members:

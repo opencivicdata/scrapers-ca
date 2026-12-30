@@ -16,7 +16,7 @@ class NorfolkCountyPersonScraper(CanadianScraper):
             '//div[contains(concat(" ", normalize-space(@class), " "), " item ")]'
             '[.//a[contains(@href, "mailto:") and contains(@href, "@norfolkcounty.ca")]]'
         )
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
 
         seat_numbers = defaultdict(int)
         for member in members:

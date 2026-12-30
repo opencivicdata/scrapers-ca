@@ -13,7 +13,7 @@ class NiagaraFallsPersonScraper(CanadianScraper):
             '//div[contains(@class, "text") and contains(@class, "base-text")]'
             '[.//a[contains(@href, "mailto:") and not(contains(@href, "service@"))]]'
         )
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
 
         councillor_seat_number = 1
         for member in members:

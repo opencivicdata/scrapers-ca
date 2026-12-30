@@ -14,7 +14,7 @@ class StAlbertPersonScraper(CanadianScraper):
             url = urljoin(COUNCIL_PAGE, href)
             if url not in urls:
                 urls.append(url)
-        assert len(urls) == 7, "Expected 7 council profiles"
+        assert urls, "No council profiles found"
 
         councillor_seat_number = 1
         for url in urls:

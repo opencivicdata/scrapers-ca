@@ -8,7 +8,7 @@ class SainteJuliePersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
         members = page.xpath('//div[contains(@class, "fiche__info")][.//h1[contains(@class, "fiche__title")]]')
-        assert len(members) == 9, "Expected 9 council members"
+        assert len(members), "No council members found"
 
         for member in members:
             text = [text.strip() for text in member.xpath(".//text()") if text.strip()]

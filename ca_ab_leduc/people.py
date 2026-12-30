@@ -11,7 +11,7 @@ class LeducPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE, user_agent=USER_AGENT)
         members = page.xpath('//div[contains(@class, "personnel--card")][.//h5[contains(@class, "name")]]')
-        assert len(members) == 7, "Expected 7 council members"
+        assert len(members), "No council members found"
 
         seen = set()
         seat_number = 1

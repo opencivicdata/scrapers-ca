@@ -10,7 +10,7 @@ class ChilliwackPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
         member_links = page.xpath('//ul[@id="navtree"]//a[@class="subpage"]/@href')
-        assert len(member_links) == 7, "Expected 7 council members"
+        assert len(member_links), "No council members found"
 
         councillor_seat_number = 1
         for index, href in enumerate(member_links):

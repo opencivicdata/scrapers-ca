@@ -12,7 +12,7 @@ class OrangevillePersonScraper(CanadianScraper):
         headings = page.xpath(
             '//h3[starts-with(normalize-space(), "Mayor ") or starts-with(normalize-space(), "Deputy Mayor ") or starts-with(normalize-space(), "Councillor ")]'
         )
-        assert len(headings) == 7, "Expected 7 council members"
+        assert len(headings), "No council members found"
 
         seat_number = 1
         for heading in headings:

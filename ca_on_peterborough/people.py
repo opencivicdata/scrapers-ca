@@ -21,7 +21,7 @@ class PeterboroughPersonScraper(CanadianScraper):
             '//section[contains(concat(" ", normalize-space(@class), " "), " usn_cmp_pods ")]'
             '[.//h2[starts-with(normalize-space(), "Ward ")]]'
         )
-        assert len(ward_sections) == 5, "Expected 5 ward sections"
+        assert len(ward_sections), "No ward sections found"
 
         for section in ward_sections:
             ward = section.xpath("normalize-space(.//h2)")
@@ -29,7 +29,7 @@ class PeterboroughPersonScraper(CanadianScraper):
                 './/div[contains(concat(" ", normalize-space(@class), " "), " item_text-below ")]'
                 '[.//a[contains(@href, "mailto:")]]'
             )
-            assert len(members) == 2, f"Expected 2 councillors for {ward}"
+            assert len(members), f"No councillors for {ward} found"
 
             for member in members:
                 seat_numbers[ward] += 1

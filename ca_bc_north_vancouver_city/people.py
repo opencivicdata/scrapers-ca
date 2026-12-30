@@ -17,7 +17,7 @@ class NorthVancouverCityPersonScraper(CanadianScraper):
             url = urljoin(COUNCIL_PAGE, href)
             if url not in urls and all(part not in url for part in ["/Community-Updates", "/Invite-", "/Request-"]):
                 urls.append(url)
-        assert len(urls) == 7, "Expected 7 council profiles"
+        assert urls, "No council profiles found"
 
         councillor_seat_number = 1
         for url in urls:

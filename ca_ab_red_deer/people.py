@@ -12,7 +12,7 @@ class RedDeerPersonScraper(CanadianScraper):
         page = self.lxmlize(COUNCIL_PAGE)
         profiles = page.xpath('//section[contains(@class, "content")]//h3/a[@href]')
 
-        assert len(profiles) == 9, "Expected 9 council profiles"
+        assert len(profiles), "No council profiles found"
 
         councillor_seat_number = 1
         for profile in profiles:

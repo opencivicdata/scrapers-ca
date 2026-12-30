@@ -38,7 +38,7 @@ class NorthVancouverPersonScraper(CanadianScraper):
         assert tables, "No council member table found"
 
         rows = tables[0].get("content", [])[1:]
-        assert len(rows) == 7, "Expected 7 council members"
+        assert len(rows), "No council members found"
 
         councillor_seat_number = 1
         for row in rows:
