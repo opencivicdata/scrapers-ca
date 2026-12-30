@@ -666,6 +666,10 @@ class CanadianPerson(Person):
             url = f"https://twitter.com/{url[1:]}"
         self.links.append({"note": note, "url": url})
 
+    def add_source(self, url):
+        """Record the source's position in its note, by which scrapers_ca_app sorts, as the database stores no order."""
+        super().add_source(url, note=str(len(self.sources) + 1))
+
     def add_contact(self, type, value, note="", area_code=None):
         """Clean and add a contact detail to the person's membership."""
         if type:
