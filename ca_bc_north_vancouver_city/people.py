@@ -46,8 +46,11 @@ class NorthVancouverCityPersonScraper(CanadianScraper):
             if email:
                 p.add_contact("email", email)
 
-            phone = self.get_phone(profile_page, area_codes=[236, 604, 672, 778], error=False)
-            if phone:
-                p.add_contact("voice", phone, "legislature")
+            # The footer has the city's general number.
+            contact = profile_page.xpath('//p[contains(., "Email:")]')
+            if contact:
+                phone = self.get_phone(contact[0], area_codes=[236, 604, 672, 778], error=False)
+                if phone:
+                    p.add_contact("voice", phone, "legislature")
 
             yield p

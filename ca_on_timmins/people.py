@@ -23,7 +23,7 @@ class TimminsPersonScraper(CanadianScraper):
             mayor_name = m.group(1).strip() if m else ""
         assert mayor_name, "Mayor name not found"
         mayor_email = self.get_email(mpage, error=False)
-        mayor_phone = self.get_phone(mpage, area_codes=[705], error=False)
+        mayor_phone = self.get_phone(mpage.xpath("//main")[0], area_codes=[705], error=False)
         mayor_image = mpage.xpath('//img[contains(@src,"/City%20Hall/")]/@src')
         p = Person(primary_org="legislature", name=mayor_name, district="Timmins", role="Mayor")
         p.add_source(MAYOR_URL)
@@ -68,7 +68,7 @@ class TimminsPersonScraper(CanadianScraper):
             else:
                 district = "Timmins"
             email = self.get_email(ppage, error=False)
-            phone = self.get_phone(ppage, area_codes=[705], error=False)
+            phone = self.get_phone(ppage.xpath("//main")[0], area_codes=[705], error=False)
             image = ppage.xpath('//img[contains(@src,"/City%20Hall/")]/@src')
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(LISTING_URL)

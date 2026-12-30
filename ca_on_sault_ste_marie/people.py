@@ -26,8 +26,9 @@ class SaultSteMariePersonScraper(CanadianScraper):
             mayor_name = re.sub(r".*\bMayor\s+", "", mayor_title).strip()
         else:
             mayor_name = mayor_page.xpath("//h1")[0].text_content().replace("Office of the Mayor", "").strip()
-        mayor_phone = self.get_phone(mayor_page, error=False)
-        mayor_email = self.get_email(mayor_page, error=False)
+        mayor_contact = mayor_page.xpath('//p[starts-with(normalize-space(), "Phone")]/parent::div')[0]
+        mayor_phone = self.get_phone(mayor_contact)
+        mayor_email = self.get_email(mayor_contact)
         mayor_image_nodes = mayor_page.xpath('//img[contains(@src, "Mayor")]/@src')
         mayor_image = mayor_image_nodes[0] if mayor_image_nodes else None
 

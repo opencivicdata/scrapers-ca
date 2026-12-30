@@ -33,4 +33,7 @@ class OrilliaPersonScraper(CanadianScraper):
             email = self.get_email(member, error=False)
             if email:
                 p.add_contact("email", email)
+            phone = member.xpath('.//span[contains(@id, "PhoneNumber")]/text()')
+            if phone:
+                p.add_contact("voice", phone[0], "legislature")
             yield p

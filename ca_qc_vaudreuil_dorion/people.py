@@ -43,5 +43,8 @@ class VaudreuilDorionPersonScraper(CanadianScraper):
             email = self.get_email(main[0] if main else ppage, error=False)
             if email:
                 p.add_contact("email", email)
+            phone = ppage.xpath('//p[contains(@class, "councilor_phone")]')
+            if phone:
+                p.add_contact("voice", self.get_phone(phone[0]), "legislature")
 
             yield p

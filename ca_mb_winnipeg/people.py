@@ -32,5 +32,6 @@ class WinnipegPersonScraper(CanadianScraper):
                 p.add_contact("fax", fax, "legislature")
             p.add_source(api_url)
             if "portrait" in item and "vacant" not in item["portrait"]:
-                p.image = item["portrait"]
+                # The API's links to winnipeg.ca are broken.
+                p.image = item["portrait"].replace("//winnipeg.ca/", "//legacy.winnipeg.ca/")
             yield p

@@ -31,7 +31,7 @@ class RimouskiPersonScraper(CanadianScraper):
 
             email_links = card.xpath(".//a[starts-with(@href,'mailto:') and not(contains(@href,'?Subject='))]/@href")
             email = email_links[0].replace("mailto:", "") if email_links else None
-            phone = self.get_phone(card, area_codes=[418], error=False)
+            phone = self.get_phone(card, area_codes=[418, 581], error=False)
             image = card.xpath(".//picture/img/@src")
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)

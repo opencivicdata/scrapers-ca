@@ -41,7 +41,10 @@ class StAlbertPersonScraper(CanadianScraper):
             if image:
                 p.image = urljoin(url, image[0])
 
-            contact = profile_page.xpath('//aside[contains(translate(., "contact", "CONTACT"), "CONTACT")][last()]')
+            contact = profile_page.xpath(
+                '//aside[contains(translate(., "contact", "CONTACT"), "CONTACT")][last()]'
+                '|//h4[starts-with(., "CONTACT COUNCILLOR")]/following-sibling::p[1]'
+            )
             if contact:
                 email = self.get_email(contact[0], error=False)
                 if email:
