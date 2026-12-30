@@ -1,4 +1,3 @@
-import json
 import re
 
 from utils import CanadianPerson as Person
@@ -10,7 +9,9 @@ COUNCIL_PAGE = "https://www.oshawa.ca/city-hall/city-council/council-members/"
 class OshawaPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
-        councillors = page.xpath('//section[@class="content component usn_cmp_pods base-bg base-bg-solid  "]//div[@class="container"]//div[contains(@class, "component-main")]//div[contains(@class, "inner")]')
+        councillors = page.xpath(
+            '//section[@class="content component usn_cmp_pods base-bg base-bg-solid  "]//div[@class="container"]//div[contains(@class, "component-main")]//div[contains(@class, "inner")]'
+        )
 
         assert len(councillors), "No councillors found"
         for councillor in councillors:
@@ -22,17 +23,19 @@ class OshawaPersonScraper(CanadianScraper):
                 district = "Oshawa"
             else:
                 try:
-                    district, role_name = re.split(', ', info, maxsplit=1)
+                    district, role_name = re.split(", ", info, maxsplit=1)
                 except ValueError:
-                    district_role = re.split(' ', info)
-                    district = ' '.join(district_role[:2])
-                    role_name = ' '.join(district_role[2:])
+                    district_role = re.split(" ", info)
+                    district = " ".join(district_role[:2])
+                    role_name = " ".join(district_role[2:])
                 role = "Regional Councillor" if "Regional" in role_name else "Councillor"
 
             photo_url = councillor.xpath(".//picture//img/@src")[0]
             phone = self.get_phone(councillor)
             links = councillor.xpath(".//a/@href")
-            data = councillor.xpath('.//div[@class="info "]//div[@class="text c3-text"]//a[contains(@href, "mailto")]/@href')[0]
+            data = councillor.xpath(
+                './/div[@class="info "]//div[@class="text c3-text"]//a[contains(@href, "mailto")]/@href'
+            )[0]
             email = data.replace("mailto:", "")
 
             p = Person(primary_org="legislature", name=name, district=district, role=role, image=photo_url)
