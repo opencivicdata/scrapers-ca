@@ -6,7 +6,7 @@ from utils import CanadianScraper
 
 BASE_URL = "https://www.drummondville.ca"
 COUNCIL_PAGE = f"{BASE_URL}/mairie-et-vie-municipale/conseil-municipal/profil-des-conseillers/"
-MAYOR_PAGE = f"{BASE_URL}/author/jfhoule_mairie/"
+MAYOR_PAGE = f"{BASE_URL}/mairie-et-vie-municipale/conseil-municipal/profil-du-maire/"
 
 
 class DrummondvillePersonScraper(CanadianScraper):
