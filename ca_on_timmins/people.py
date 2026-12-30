@@ -1,11 +1,12 @@
 import re
+from urllib.parse import urljoin
 
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
 LISTING_URL = "https://www.timmins.ca/how_do_i_/contact_an_elected_official"
 MAYOR_URL = "https://www.timmins.ca/our_services/city_hall/mayor_and_council/mayors_office/"
-BASE = "https://www.timmins.ca"
+REGEXP_NAMESPACE = {"re": "http://exslt.org/regular-expressions"}
 BROWSER_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 )
@@ -35,38 +36,20 @@ class TimminsPersonScraper(CanadianScraper):
             p.image = mayor_image[0]
         yield p
 
-        # Councillors — filter to pageIds >= 19111000 to exclude nav links
         page = self.lxmlize(LISTING_URL, user_agent=BROWSER_USER_AGENT)
-        all_links = page.xpath('//a[contains(@href,"portalId=11976429")]/@href')
-        member_links = list(
-            dict.fromkeys(
-                h
-                for h in all_links
-                if re.search(r"pageId=(\d+)", h) and int(re.search(r"pageId=(\d+)", h).group(1)) >= 19111000
-            )
-        )
-        assert member_links, "No councillor CMS links found"
-        ward5_seat = 0
-        for href in member_links:
-            url = href if href.startswith("http") else BASE + href
-            ppage = self.lxmlize(url, user_agent=BROWSER_USER_AGENT)
-            name_h = ppage.xpath("//h1")
-            name = name_h[0].text_content().strip() if name_h else ""
-            name = re.sub(r"^Ward\s+\d+\s*[-–]\s*", "", name).strip()
-            name = re.sub(r"^Councillor\s+", "", name).strip()
-            if not name:
-                continue
-            body_text = " ".join(ppage.xpath("//body//text()"))
-            ward_m = re.search(r"Ward\s+(\d+)", body_text, re.IGNORECASE)
-            ward_num = int(ward_m.group(1)) if ward_m else None
+        # Links are like "Ward 1 - Steve Black".
+        links = page.xpath(r'//a[re:test(normalize-space(), "^Ward \d+ [-–] ")]', namespaces=REGEXP_NAMESPACE)
+        assert len(links), "No councillors found"
+        seat_number = 0
+        for link in links:
+            url = urljoin(LISTING_URL, link.attrib["href"])
+            district, name = re.split(r" [-–] ", " ".join(link.text_content().split()), maxsplit=1)
             role = "Councillor"
-            if ward_num == 5:
-                ward5_seat += 1
-                district = f"Ward 5 (seat {ward5_seat})"
-            elif ward_num:
-                district = f"Ward {ward_num}"
-            else:
-                district = "Timmins"
+            if district == "Ward 5":
+                seat_number += 1
+                district = f"{district} (seat {seat_number})"
+
+            ppage = self.lxmlize(url, user_agent=BROWSER_USER_AGENT)
             email = self.get_email(ppage, error=False)
             phone = self.get_phone(ppage.xpath("//main")[0], area_codes=[705], error=False)
             image = ppage.xpath('//img[contains(@src,"/City%20Hall/")]/@src')
