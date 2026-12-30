@@ -18,7 +18,7 @@ from opencivicdata.divisions import Division
 from pupa.scrape import Jurisdiction, Organization, Person, Post, Scraper
 from requests.packages.urllib3.exceptions import InsecureRequestWarning
 
-import patch  # patch patches validictory # noqa: F401
+import patch  # patch patches pupa's validation # noqa: F401
 
 requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
