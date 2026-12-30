@@ -6,7 +6,7 @@ COUNCIL_PAGE = "https://www.fortsask.ca/city-hall/city-council/members-of-city-c
 
 class FortSaskatchewanPersonScraper(CanadianScraper):
     def scrape(self):
-        page = self.lxmlize(COUNCIL_PAGE, verify=False)
+        page = self.lxmlize(COUNCIL_PAGE)
         members = page.xpath(
             '//a[contains(@href, "/members-of-city-council/")][.//p[contains(@class, "heading")]][.//img]'
         )
@@ -22,7 +22,7 @@ class FortSaskatchewanPersonScraper(CanadianScraper):
                 district = f"Fort Saskatchewan (seat {seat})"
 
             url = member.attrib["href"]
-            contact = self.lxmlize(url, verify=False).xpath('//p[contains(., "Email:")]')[0]
+            contact = self.lxmlize(url).xpath('//p[contains(., "Email:")]')[0]
             phone = self.get_phone(contact, error=False)
 
             p = Person(primary_org="legislature", name=name, district=district, role=role)
