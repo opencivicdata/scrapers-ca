@@ -5,7 +5,7 @@ django<5
 invoke
 lxml
 opencivicdata
-pupa>=0.12
+pupa
 regex
 requests[security]
 unidecode
