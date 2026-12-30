@@ -27,13 +27,11 @@ class OntarioPersonScraper(CanadianScraper):
             fax = node.xpath(
                 '//div[@class="field field--name-field-fax-number field--type-string field--label-inline"]//div[@class="field__item"]//text()'
             )
-            image = node.xpath(
-                '//div[contains(@class, "view-display-id-member_headshot")]//img/@src'
-            )
+            image = node.xpath('//div[contains(@class, "view-display-id-member_headshot")]//img/@src')
 
             district = "".join(
                 node.xpath(
-                  '//div[contains(@class, "view-display-id-member_riding_block")]//p[@class="riding"]//a//text()'
+                    '//div[contains(@class, "view-display-id-member_riding_block")]//p[@class="riding"]//a//text()'
                 )
             ).strip()
             nodes = node.xpath('//div[@id="main-content"]//a')
@@ -70,8 +68,7 @@ class OntarioPersonScraper(CanadianScraper):
                         phone_index = office_items.index("Tel.:")
                         phone = office_items[phone_index + 1]
 
-                        fax_index = office_items.index("Fax:")
-                        fax = office_items[fax_index + 1]
+                        fax = office_items[office_items.index("Fax:") + 1] if "Fax:" in office_items else None
 
                         regex = re.compile(
                             r"(\b[\w.-]+@+[\w.]+.+[\w.]\b)|(\d{3}[-\.\s]\d{3}[-\.\s]\d{4}|\(\d{3}\)\s*\d{3}[-\.\s]\d{4}|\d{3}[-\.\s]\d{4})|(?:Tel.:)|(?:Fax:)|(?:Toll free:)"
