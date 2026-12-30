@@ -22,21 +22,17 @@ class BurlingtonPersonScraper(CanadianScraper):
         page = self.lxmlize(url)
 
         info = page.xpath("//h1")[0].text_content()
-        if "Mayor" in info:
+        if info.startswith("Mayor "):
             role, name = info.split(" ", 1)
-            name = name.split(" ", 1)[1]
-            role = "Mayor"
             district = "Burlington"
         else:
             district_role, name = info.split(" - ", 1)
-            district_name, district_number, role = district_role.split(" ", 2)
-            district = f'{district_name} {district_number}'
+            district, role = district_role.rsplit(" ", 1)
 
-        try:
-          contact_node = page.xpath('//div[@class="info col"]')[1]
-        except IndexError:
-          contact_node = page.xpath('//div[@class="info text-left"]')[0]
-        phone = self.get_phone(contact_node)
+        # The first number is the member's. The next is their assistant's.
+        contact_node = page.xpath('//p[contains(., "Tel:")]')[0]
+        # get_phone() loses extensions that follow a comma.
+        phone = contact_node.xpath('.//text()[contains(., "905")]')[0]
         email = self.get_email(contact_node)
         image = page.xpath('//div[@class="image"]//img/@src')[0]
 
