@@ -12,13 +12,16 @@ class MiltonPersonScraper(CanadianScraper):
         wards = page.xpath('//div[@class="text base-text "]//ul//li//a[contains(@href, "councillor")]')
         assert len(wards), "No wards found"
         for ward in wards:
-            district = f'Ward {ward.text_content().split(" ")[1]}'
+            district = f"Ward {ward.text_content().split(' ')[1]}"
             url = ward.xpath("./@href")[0]
             page = self.lxmlize(url)
             councillors = page.xpath('//div[@class="info col"]')
-            if not len(councillors):
-                councillors = [page.xpath('//div[contains(@class, "OutlineElement")]')[1], page.xpath('//div[contains(@class, "OutlineElement")]//div')[0]]
-            assert len(councillors), "No councillors found"
+            if not councillors:
+                councillors = [
+                    page.xpath('//div[contains(@class, "OutlineElement")]')[1],
+                    page.xpath('//div[contains(@class, "OutlineElement")]//div')[0],
+                ]
+            assert councillors, "No councillors found"
             for councillor in councillors:
                 p = self.scrape_person(councillor, district, url)
                 if p is not None:
@@ -30,11 +33,11 @@ class MiltonPersonScraper(CanadianScraper):
 
     def scrape_person(self, node, district, source):
         try:
-            role_name = node.xpath(".//h3/text()")[0].split(' ')
-            role = ' '.join(role_name[:2])
-            name = ' '.join(role_name[2:])
+            role_name = node.xpath(".//h3/text()")[0].split(" ")
+            role = " ".join(role_name[:2])
+            name = " ".join(role_name[2:])
         except IndexError:
-            role, name = node.xpath(".//h4/text()")[0].split(' ', 1)
+            role, name = node.xpath(".//h4/text()")[0].split(" ", 1)
         if "Vacant" in name:
             return None
         role = role.strip()
@@ -50,8 +53,6 @@ class MiltonPersonScraper(CanadianScraper):
             phone = self.get_phone(node)
         else:
             phone = p.clean_telephone_number(node.xpath('.//a[contains(./@href, "tel")]')[0].text_content())
-        # No images on new site
-        # p.image = node.xpath(".//img/@src")[0]
         if email_node:
             p.add_contact("email", email)
         p.add_contact("voice", phone, "legislature")
