@@ -9,62 +9,32 @@ COUNCIL_PAGE = "https://www.caledon.ca/en/government/mayor-and-council"
 class CaledonPersonScraper(CanadianScraper):
     def scrape(self):
         page = self.lxmlize(COUNCIL_PAGE)
-        councillors = page.xpath('//div[@class="advanced-container"]/div[@class="advanced-column"]')
-          
-        assert len(councillors), "No councillors found"
-        print("TESTTTT councillors found " + str(len(councillors)))
-      
-        for councillor in councillors:
-            if (not councillor.xpath("./p[@class='text-align-center']")):
-                continue
-            print("TESTTTT councillor found " + councillor.xpath("./p[@class='text-align-center']")[0].text_content())
-            try:
-                district, role_name = re.split(r"(?<=\d)\s(?!.*\d)", councillor.xpath("./p[@class='text-align-center']")[0].text_content())
-                print(f"TESTTTT {district} - {role_name}")
-                if "Regional" in role_name:
-                    role = "Regional Councillor"
-                    name = role_name.replace("Regional Councillor ", "")
-                else:
-                    role = "Councillor"
-                    name = role_name.replace("Councillor ", "")
-            except ValueError:  # Mayor
-                name = councillor.xpath("./p[@class='text-align-center']")[0].text_content().replace("Mayor ", "")
-                district = "Caledon"
-                role = "Mayor"
+        members = page.xpath(
+            '//div[@class="advanced-column"][img]//a[contains(., "Mayor ") or contains(., "Councillor ")]'
+        )
+        assert len(members), "No councillors found"
 
-            url = councillor.xpath(".//@href")[0]
-            print(f"TESTTTT {name} ({district}) at {url}")
-            
-            page = self.lxmlize(url)
-            image = councillor.xpath(".//@src")[0]
-
-            # # phone numbers populated by JS request
-            # contact_num = page.xpath('//div[@class="cu-card-body"]/p')[0].replace("contactEntry_", "")
-            # contact_data = self.get(
-            #     f"https://www.caledon.ca//Modules/Contact/services/GetContactHTML.ashx?isMobile=false&param={contact_num}&lang=en"
-            # ).text
-            # voice = re.findall(r"(?<=tel://)\d+(?=\">)", contact_data)
-
-            
-
-            district = district.replace("\xa0", " ")
-            if "&" in district:  # Councillor for multiple wards
-                wards = re.findall(r"\d", district)
-                for ward_num in wards:
-                    p = Person(primary_org="legislature", name=name, district=f"Ward {ward_num}", role=role)
-                    # if voice:
-                    #     p.add_contact("voice", voice[0], "legislature")
-                    p.image = image
-                    p.add_source(COUNCIL_PAGE)
-                    p.add_source(url)
-
-                    yield p
+        for member in members:
+            text = " ".join(member.text_content().split())
+            district, role, name = re.search(
+                r"\A(?:(Wards? [\d, &]+) )?(Mayor|Regional Councillor|Councillor) (.+)\Z", text
+            ).groups()
+            if role == "Mayor":
+                districts = ["Caledon"]
             else:
-                p = Person(primary_org="legislature", name=name, district=district, role=role)
+                districts = [f"Ward {ward_number}" for ward_number in re.findall(r"\d", district)]
+
+            url = member.attrib["href"]
+            image = member.xpath('./ancestor::div[@class="advanced-column"]/img/@src')[0]
+            page = self.lxmlize(url)
+            email = self.get_email(page, '//div[@class="cu-contact-entry"]')
+            phone = page.xpath('//p//a[contains(., "905-584-2272")]')
+
+            for district in districts:
+                p = Person(primary_org="legislature", name=name, district=district, role=role, image=image)
                 p.add_source(COUNCIL_PAGE)
                 p.add_source(url)
-                # if voice:
-                #     p.add_contact("voice", voice[0], "legislature")
-                p.image = image
-
+                p.add_contact("email", email)
+                if phone:
+                    p.add_contact("voice", phone[0].text_content(), "legislature")
                 yield p
