@@ -58,31 +58,28 @@ class OntarioPersonScraper(CanadianScraper):
             for heading, note in headings.items():
                 office = node.xpath(f'//h3[contains(., "{heading}")]')
                 if office:
-                    try:
-                        office_info = office[0].xpath(
-                            '../following-sibling::div[@class="views-field views-field-nothing"]//span[@class="field-content"]//text()'
-                        )
-                        office_items = [item for item in office_info if item.strip()]
-                        office_items = list(map(str.strip, office_items))
+                    office_info = office[0].xpath(
+                        '../following-sibling::div[@class="views-field views-field-nothing"]//span[@class="field-content"]//text()'
+                    )
+                    office_items = [item for item in office_info if item.strip()]
+                    office_items = list(map(str.strip, office_items))
 
-                        phone_index = office_items.index("Tel.:")
-                        phone = office_items[phone_index + 1]
+                    # An office can lack a phone or fax.
+                    phone, fax = (
+                        office_items[office_items.index(label) + 1] if label in office_items else None
+                        for label in ("Tel.:", "Fax:")
+                    )
 
-                        fax = office_items[office_items.index("Fax:") + 1] if "Fax:" in office_items else None
-
-                        regex = re.compile(
-                            r"(\b[\w.-]+@+[\w.]+.+[\w.]\b)|(\d{3}[-\.\s]\d{3}[-\.\s]\d{4}|\(\d{3}\)\s*\d{3}[-\.\s]\d{4}|\d{3}[-\.\s]\d{4})|(?:Tel.:)|(?:Fax:)|(?:Toll free:)"
-                        )  # remove none address items
-                        address = [i for i in office_items if not regex.match(i)]
-                    except Exception:
-                        pass
-                    else:
-                        if phone:
-                            p.add_contact("voice", phone, note)
-                        if fax:
-                            p.add_contact("fax", fax, note)
-                        if address:
-                            p.add_contact("address", "\n".join(address), note)
+                    regex = re.compile(
+                        r"(\b[\w.-]+@+[\w.]+.+[\w.]\b)|(\d{3}[-\.\s]\d{3}[-\.\s]\d{4}|\(\d{3}\)\s*\d{3}[-\.\s]\d{4}|\d{3}[-\.\s]\d{4})|(?:Tel.:)|(?:Fax:)|(?:Toll free:)"
+                    )  # remove none address items
+                    address = [i for i in office_items if not regex.match(i)]
+                    if phone:
+                        p.add_contact("voice", phone, note)
+                    if fax:
+                        p.add_contact("fax", fax, note)
+                    if address:
+                        p.add_contact("address", "\n".join(address), note)
 
             roles = node.xpath('//h3[contains(.,"Current roles")]/../following-sibling::div/div/ul/li/text()')
 
