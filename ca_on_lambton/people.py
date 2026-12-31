@@ -1,7 +1,7 @@
 from utils import CanadianPerson as Person
 from utils import CanadianScraper
 
-COUNCIL_PAGE = "https://www.lambtononline.ca/en/county-government/councillors.aspx"
+COUNCIL_PAGE = "https://www.lambtoncounty.ca/county-government/council/councillors/"
 
 
 class LambtonPersonScraper(CanadianScraper):
@@ -9,7 +9,7 @@ class LambtonPersonScraper(CanadianScraper):
         councillor_seat_number = 1
 
         page = self.lxmlize(COUNCIL_PAGE)
-        councillors = page.xpath('//tbody//td[@data-name="accParent"]')
+        councillors = page.xpath('//p[@class="tab "]')
         assert len(councillors), "No councillors found"
 
         for councillor in councillors:
@@ -31,7 +31,7 @@ class LambtonPersonScraper(CanadianScraper):
             p = Person(primary_org="legislature", name=name, district=district, role=role)
             p.add_source(COUNCIL_PAGE)
 
-            p.image = councillor.xpath("../following-sibling::tr//img/@src")[0]
-            p.add_contact("voice", self.get_phone(councillor.xpath("../following-sibling::tr")[0]), "legislature")
+            p.image = councillor.xpath(".//following-sibling::div//img/@src")[0]
+            p.add_contact("voice", self.get_phone(councillor.xpath(".//following-sibling::div")[0]), "legislature")
 
             yield p
